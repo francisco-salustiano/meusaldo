@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeuSaldo — Organize hoje. Antecipe amanhã.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23060913'/><text x='50' y='74' text-anchor='middle' font-size='68' font-family='Inter, Arial, sans-serif' font-weight='800' fill='%2338bdf8'>$</text></svg>">
+  <!-- Fontes do Google (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js para gráficos elegantes -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- Estilos da Aplicação -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <!-- Configuração PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#060913">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+
+  <!-- Backdrop para mobile ao abrir o menu -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+  <div class="app-container">
+    
+    <!-- 1. BARRA LATERAL (MENU PRINCIPAL) -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-icon">M$</div>
+        <div class="logo-text">Meu<span>Saldo</span></div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-page="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+          Visão Geral
+        </a>
+        <a class="nav-item" data-page="movimentacoes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3v18m0 0l-4-4m4 4l4-4M16 21V3m0 0l4 4m-4-4l-4 4"/></svg>
+          Movimentações
+        </a>
+        <a class="nav-item" data-page="receitas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20m5-17H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          Receitas
+        </a>
+        <a class="nav-item" data-page="despesas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12H3m9 9-9-9 9-9"/></svg>
+          Despesas
+        </a>
+        <a class="nav-item" data-page="cartoes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+          Cartões de Crédito
+        </a>
+        <a class="nav-item" data-page="dividas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M16 12H8m4-4v8"/></svg>
+          Dívidas
+        </a>
+        <a class="nav-item" data-page="orcamento">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+          Planejamento Mensal
+        </a>
+        <a class="nav-item" data-page="previsao">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+          Previsão Financeira
+        </a>
+        <a class="nav-item" data-page="calendario">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          Calendário
+        </a>
+        <a class="nav-item" data-page="metas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          Metas
+        </a>
+        <a class="nav-item" data-page="relatorios">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          Relatórios & Insights
+        </a>
+        <a class="nav-item" data-page="configuracoes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Configurações
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div>MeuSaldo v2.0</div>
+        <div style="color: var(--success);">● Modo Offline Ativo</div>
+      </div>
+    </aside>
+
+    <!-- 2. CONTEÚDO PRINCIPAL -->
+    <div class="main-wrapper">
+      
+      <!-- Topbar / Cabeçalho -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-toggle-menu" class="mobile-toggle" aria-label="Abrir Menu">☰</button>
+          <h1 id="page-current-title" class="page-title">Visão Geral</h1>
+
+          <!-- Seletor de Mês Customizado (Glassmorphism) -->
+          <div class="month-picker" id="custom-month-picker">
+            <input type="hidden" id="select-mes-referencia">
+            <button type="button" class="month-nav-btn" onclick="Dashboard.mudarMes(-1)" title="Mês anterior">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button type="button" class="month-current-btn" id="btn-month-label" onclick="Dashboard.toggleDropdownMes(event)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--info);"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+              <span id="label-mes-atual-topbar">Novembro de 2026</span>
+            </button>
+            <button type="button" class="month-nav-btn" onclick="Dashboard.mudarMes(1)" title="Próximo mês">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+
+            <div class="month-dropdown" id="month-picker-dropdown">
+              <div class="month-dropdown-header">
+                <button type="button" class="month-nav-btn" onclick="Dashboard.mudarAnoDropdown(-1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <strong id="month-dropdown-ano">2026</strong>
+                <button type="button" class="month-nav-btn" onclick="Dashboard.mudarAnoDropdown(1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+              <div class="month-dropdown-grid" id="month-dropdown-grid"></div>
+              <div class="month-dropdown-footer">
+                <button type="button" class="btn btn-secondary btn-sm" style="width: 100%; font-size: 0.78rem;" onclick="Dashboard.irParaMesAtual()">Voltar para este mês</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Botão para ocultar/mostrar valores -->
+          <button id="btn-toggle-privacy" class="btn-icon" title="Ocultar/Exibir Valores">
+            <svg id="icon-eye" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button class="btn btn-secondary btn-sm" id="btn-simulador-compra" title="Simular impacto de uma compra">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+            <span>Simular</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="btn-quick-transaction">
+            <span>+ Novo Lançamento</span>
+          </button>
+
+          <!-- Perfil do Usuário -->
+          <button id="btn-user-profile" class="user-profile-pill" onclick="Dashboard.abrirModalPerfil()" title="Editar Perfil">
+            <div class="user-avatar" id="topbar-user-avatar">US</div>
+            <span class="user-name" id="topbar-user-name">Usuário</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 3. ÁREA DE PÁGINAS (SEÇÕES DINÂMICAS) -->
+      <main class="content-area">
+        
+        <!-- PÁGINA 1: VISÃO GERAL (DASHBOARD) -->
+        <section id="page-dashboard" class="page-section active">
+          
+          <!-- Banner de Resumo Inteligente -->
+          <div class="smart-summary" id="dashboard-summary">
+            <div class="smart-summary-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            </div>
+            <div class="smart-summary-text" id="dashboard-summary-text">
+              Carregando resumo financeiro da sua carteira...
+            </div>
+          </div>
+
+          <!-- Cards Principais de Indicadores -->
+          <div class="metrics-grid">
+            <div class="stat-card info">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Cartão Alimentação (VA/VR)</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="card-saldo-va">R$ 0,00</div>
+              <div class="stat-card-caption" style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+                <span>Saldo separado</span>
+                <button class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.72rem;" onclick="Dashboard.abrirModalSaldoVA()">+ Recarregar</button>
+              </div>
+            </div>
+            
+            <div class="stat-card primary">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Saldo Atual</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="card-saldo-atual">R$ 0,00</div>
+              <div class="stat-card-caption">Dinheiro disponível em conta</div>
+            </div>
+
+            <div class="stat-card success">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Receitas do Mês</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="card-receitas-mes">R$ 0,00</div>
+              <div class="stat-card-caption" id="card-receitas-sub">Efetivamente recebidas</div>
+            </div>
+
+            <div class="stat-card danger">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Despesas do Mês</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="card-despesas-mes">R$ 0,00</div>
+              <div class="stat-card-caption" id="card-despesas-sub">Efetivamente pagas</div>
+            </div>
+
+            <div class="stat-card warning">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Contas Pendentes</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="card-pendencias-mes">R$ 0,00</div>
+              <div class="stat-card-caption">A pagar no período</div>
+            </div>
+
+            <div class="stat-card info">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Saldo Projetado</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="card-saldo-projetado">R$ 0,00</div>
+              <div class="stat-card-caption">Previsão ao fim do mês</div>
+            </div>
+
+            <div class="stat-card danger">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Dívidas em Aberto</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="card-dividas-total">R$ 0,00</div>
+              <div class="stat-card-caption">Total do saldo devedor</div>
+            </div>
+
+          </div>
+
+          <!-- Próximos Vencimentos & Gráficos -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem;">
+            
+            <!-- Painel de Próximos Vencimentos -->
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--warning);"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  Próximos Vencimentos
+                </h3>
+                <span class="badge badge-warning" id="badge-vencimentos-count">0 pendentes</span>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Conta</th>
+                      <th>Valor</th>
+                      <th>Vencimento</th>
+                      <th>Status</th>
+                      <th>Ação</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lista-proximos-vencimentos">
+                    <tr>
+                      <td colspan="5" style="text-align: center; color: var(--text-muted);">Nenhum compromisso próximo cadastrado.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Gráfico Visão Rápida -->
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--info);"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+                  Receitas x Despesas
+                </h3>
+              </div>
+              <div style="height: 240px; position: relative;">
+                <canvas id="chart-quick-overview"></canvas>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- PÁGINA 2: MOVIMENTAÇÕES (EXTRATO GERAL) -->
+        <section id="page-movimentacoes" class="page-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Extrato de Movimentações</h3>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <input type="text" id="input-busca-movimentacoes" class="form-control" style="width: 220px; padding: 0.35rem 0.75rem; font-size: 0.825rem;" placeholder="Buscar por descrição...">
+                <button class="btn btn-primary btn-sm" id="btn-filtro-todas">Todas</button>
+                <button class="btn btn-secondary btn-sm" id="btn-filtro-receitas">Receitas</button>
+                <button class="btn btn-secondary btn-sm" id="btn-filtro-despesas">Despesas</button>
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Descrição</th>
+                    <th>Categoria</th>
+                    <th>Forma</th>
+                    <th>Status</th>
+                    <th>Valor</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-movimentacoes-corpo">
+                  <!-- Inserido dinamicamente via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 3: RECEITAS -->
+        <section id="page-receitas" class="page-section">
+          <div class="panel">
+            <div class="panel-header" style="flex-wrap: wrap; gap: 0.75rem;">
+              <h3 class="panel-title">Controle de Receitas</h3>
+              <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <select id="filtro-rec-categoria" class="form-control" style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.8rem;">
+                  <option value="todas">Todas as Categorias</option>
+                  <option value="Salário">Salário</option>
+                  <option value="Freelance">Freelance</option>
+                  <option value="Comissão">Comissão</option>
+                  <option value="Renda extra">Renda extra</option>
+                  <option value="Investimentos">Investimentos</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <select id="filtro-rec-status" class="form-control" style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.8rem;">
+                  <option value="todos">Todos os Status</option>
+                  <option value="recebida">Recebidas</option>
+                  <option value="prevista">Previstas</option>
+                </select>
+                <button class="btn btn-success btn-sm" id="btn-nova-receita">+ Adicionar Receita</button>
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                    <th>Categoria</th>
+                    <th>Data Prevista</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-receitas-corpo"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 4: DESPESAS -->
+        <section id="page-despesas" class="page-section">
+          <div class="panel">
+            <div class="panel-header" style="flex-wrap: wrap; gap: 0.75rem;">
+              <h3 class="panel-title">Controle de Despesas</h3>
+              <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <select id="filtro-desp-categoria" class="form-control" style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.8rem;">
+                  <option value="todas">Todas as Categorias</option>
+                  <option value="Mercado">Mercado</option>
+                  <option value="IFood/restaurante">IFood/restaurante</option>
+                  <option value="Moradia">Moradia</option>
+                  <option value="Uber/transporte">Uber/transporte</option>
+                  <option value="Necessidades">Necessidades</option>
+                  <option value="Saúde">Saúde</option>
+                  <option value="Assinaturas">Assinaturas</option>
+                  <option value="Lazer">Lazer</option>
+                  <option value="Roupa">Roupa</option>
+                  <option value="Beleza">Beleza</option>
+                  <option value="Eletrônicos">Eletrônicos</option>
+                  <option value="Presentes">Presentes</option>
+                  <option value="Desenvolvimento">Desenvolvimento</option>
+                  <option value="Despesas eventuais">Despesas eventuais</option>
+                  <option value="Alimentação">Alimentação</option>
+                  <option value="Transporte">Transporte</option>
+                  <option value="Educação">Educação</option>
+                  <option value="Compras">Compras</option>
+                  <option value="Serviços">Serviços</option>
+                  <option value="Outros">Outros</option>
+                </select>
+                <select id="filtro-desp-status" class="form-control" style="width: auto; padding: 0.35rem 0.65rem; font-size: 0.8rem;">
+                  <option value="todos">Todos os Status</option>
+                  <option value="paga">Pagas</option>
+                  <option value="pendente">Pendentes</option>
+                  <option value="atrasada">Atrasadas</option>
+                </select>
+                <button class="btn btn-danger btn-sm" id="btn-nova-despesa">+ Adicionar Despesa</button>
+              </div>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                    <th>Categoria</th>
+                    <th>Vencimento</th>
+                    <th>Forma Pagto</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-despesas-corpo"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 5: CARTÕES DE CRÉDITO -->
+        <section id="page-cartoes" class="page-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Cartões de Crédito</h3>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-primary btn-sm" id="btn-novo-cartao">+ Cadastrar Cartão</button>
+                <button class="btn btn-secondary btn-sm" id="btn-nova-compra-cartao">+ Comprar no Cartão</button>
+              </div>
+            </div>
+            <div id="cards-cartoes-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem;">
+              <!-- Cards de visual dos cartões cadastrados -->
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 6: DÍVIDAS -->
+        <section id="page-dividas" class="page-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Controle de Dívidas e Financiamentos</h3>
+              <button class="btn btn-primary btn-sm" id="btn-nova-divida">+ Registrar Dívida</button>
+            </div>
+            <div id="cards-dividas-grid" class="metrics-grid"></div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nome</th>
+                    <th>Credor</th>
+                    <th>Saldo Devedor</th>
+                    <th>Parcelas</th>
+                    <th>Valor Parcela</th>
+                    <th>Vencimento</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabela-dividas-corpo"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA: PLANEJAMENTO MENSAL E ORÇAMENTOS -->
+        <section id="page-orcamento" class="page-section">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3 class="panel-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  Planejamento e Limites por Categoria
+                </h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px;">
+                  Defina um limite de gastos mensal para manter suas contas sob controle.
+                </p>
+              </div>
+              <button class="btn btn-primary btn-sm" id="btn-definir-orcamento">+ Definir Limite de Categoria</button>
+            </div>
+
+            <!-- Resumo Global do Orçamento -->
+            <div class="metrics-grid" id="metrics-orcamento">
+              <div class="stat-card primary">
+                <div class="stat-card-header">
+                  <span class="stat-card-title">Teto Total Planejado</span>
+                  <div class="stat-card-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                  </div>
+                </div>
+                <div class="stat-card-value privacy-value" id="orcamento-teto-total">R$ 0,00</div>
+                <div class="stat-card-caption">Soma dos limites do mês</div>
+              </div>
+
+              <div class="stat-card danger">
+                <div class="stat-card-header">
+                  <span class="stat-card-title">Gasto Realizado</span>
+                  <div class="stat-card-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+                  </div>
+                </div>
+                <div class="stat-card-value privacy-value" id="orcamento-gasto-total">R$ 0,00</div>
+                <div class="stat-card-caption">Total de saídas no mês</div>
+              </div>
+
+              <div class="stat-card success">
+                <div class="stat-card-header">
+                  <span class="stat-card-title">Margem Disponível</span>
+                  <div class="stat-card-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </div>
+                </div>
+                <div class="stat-card-value privacy-value" id="orcamento-disponivel-total">R$ 0,00</div>
+                <div class="stat-card-caption">Quanto ainda pode gastar</div>
+              </div>
+            </div>
+
+            <!-- Lista de Limites por Categoria -->
+            <div id="grid-categorias-orcamento" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.25rem;">
+              <!-- Cards de orçamento gerados dinamicamente via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 7: PREVISÃO FINANCEIRA -->
+        <section id="page-previsao" class="page-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--info);"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                Previsão Financeira Futura
+              </h3>
+              <div style="display: flex; gap: 0.5rem;">
+                <button class="btn btn-secondary btn-sm btn-periodo-prev" data-dias="7">7 Dias</button>
+                <button class="btn btn-secondary btn-sm btn-periodo-prev" data-dias="15">15 Dias</button>
+                <button class="btn btn-primary btn-sm btn-periodo-prev" data-dias="30">30 Dias</button>
+                <button class="btn btn-secondary btn-sm btn-periodo-prev" data-dias="60">60 Dias</button>
+                <button class="btn btn-secondary btn-sm btn-periodo-prev" data-dias="90">90 Dias</button>
+              </div>
+            </div>
+            <div id="alerta-previsao" style="margin-bottom: 1rem;"></div>
+            <div style="height: 320px; position: relative;">
+              <canvas id="chart-previsao"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 8: CALENDÁRIO -->
+        <section id="page-calendario" class="page-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                Calendário de Compromissos
+              </h3>
+              <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="btn btn-secondary btn-sm" id="btn-cal-prev">◀ Mês Anterior</button>
+                <strong id="label-calendario-mes">Novembro 2026</strong>
+                <button class="btn btn-secondary btn-sm" id="btn-cal-next">Próximo Mês ▶</button>
+              </div>
+            </div>
+            <div id="grid-calendario" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;">
+              <!-- Dias da semana e blocos de dias gerados pelo JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 9: METAS -->
+        <section id="page-metas" class="page-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--success);"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                Metas Financeiras
+              </h3>
+              <button class="btn btn-primary btn-sm" id="btn-nova-meta">+ Nova Meta</button>
+            </div>
+            <div id="grid-metas" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem;"></div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 10: RELATÓRIOS & INSIGHTS -->
+        <section id="page-relatorios" class="page-section">
+          <!-- Cards Analíticos do Mês -->
+          <div class="metrics-grid">
+            <div class="stat-card success">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Taxa de Poupança</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="relatorio-taxa-poupanca">0%</div>
+              <div class="stat-card-caption">Percentual da receita poupado</div>
+            </div>
+
+            <div class="stat-card primary">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Receitas Recebidas</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="relatorio-total-receitas">R$ 0,00</div>
+              <div class="stat-card-caption">Entradas consolidadas no mês</div>
+            </div>
+
+            <div class="stat-card danger">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Despesas Pagas</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="relatorio-total-despesas">R$ 0,00</div>
+              <div class="stat-card-caption">Saídas quitadas no mês</div>
+            </div>
+
+            <div class="stat-card info">
+              <div class="stat-card-header">
+                <span class="stat-card-title">Superávit do Mês</span>
+                <div class="stat-card-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+              </div>
+              <div class="stat-card-value privacy-value" id="relatorio-saldo-liquido">R$ 0,00</div>
+              <div class="stat-card-caption">Receitas menos despesas</div>
+            </div>
+          </div>
+
+          <!-- Gráficos Analíticos -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--info);"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+                  Despesas por Categoria
+                </h3>
+                <button class="btn btn-secondary btn-sm" id="btn-exportar-csv">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  Exportar CSV
+                </button>
+              </div>
+              <div style="height: 280px; display: flex; justify-content: center; align-items: center; position: relative;">
+                <canvas id="chart-categorias"></canvas>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3 class="panel-title">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg>
+                  Balanço Receitas x Despesas
+                </h3>
+              </div>
+              <div style="height: 280px; position: relative;">
+                <canvas id="chart-balanco-mensal"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Diagnósticos e Alertas -->
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--warning);"><path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7Z"/><path d="M9 21h6"/></svg>
+                Diagnósticos & Central de Alertas
+              </h3>
+            </div>
+            <div id="container-insights" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+          </div>
+        </section>
+
+        <!-- PÁGINA 11: CONFIGURAÇÕES -->
+        <section id="page-configuracoes" class="page-section">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-secondary);"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Configurações do MeuSaldo
+              </h3>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+              <div>
+                <h4 style="margin-bottom: 0.5rem; font-size: 0.95rem;">Saldo Inicial & Margem</h4>
+                <div class="form-group">
+                  <label class="form-label">Saldo de Abertura (R$):</label>
+                  <input type="number" step="0.01" class="form-control" id="config-saldo-inicial" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Alerta de Saldo Mínimo de Segurança (R$):</label>
+                  <input type="number" step="0.01" class="form-control" id="config-limite-alerta" placeholder="200.00">
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-salvar-config">Salvar Parâmetros</button>
+              </div>
+
+              <div>
+                <h4 style="margin-bottom: 0.5rem; font-size: 0.95rem;">Dados de Demonstração</h4>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                  Preencha o MeuSaldo com contas fictícias para testar todas as funcionalidades.
+                </p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button class="btn btn-success btn-sm" id="btn-carregar-demo">Restaurar Demonstração</button>
+                  <button class="btn btn-danger btn-sm" id="btn-limpar-dados">Zerar Todos os Dados</button>
+                </div>
+              </div>
+
+              <div>
+                <h4 style="margin-bottom: 0.5rem; font-size: 0.95rem;">Backup e Segurança</h4>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+                  Exporte seus dados em JSON para guardar ou migrar para outro navegador.
+                </p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <button class="btn btn-secondary btn-sm" id="btn-exportar-backup">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    Baixar Backup JSON
+                  </button>
+                  <label class="btn btn-secondary btn-sm" style="cursor: pointer;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    Importar Backup JSON
+                    <input type="file" id="input-importar-backup" accept=".json" style="display: none;">
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+  </div>
+
+  <!-- MODAL GENÉRICO DE CADASTRO/EDIÇÃO -->
+  <div id="modal-container" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title" class="modal-title">Título do Modal</h3>
+        <button id="modal-close" class="btn-icon" style="width: 32px; height: 32px;">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- O formulário específico será inserido aqui pelo JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS DA APLICAÇÃO (Modularizados em Vanilla JS) -->
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/calculations.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/movimentacoes.js"></script>
+  <script src="js/receitas.js"></script>
+  <script src="js/despesas.js"></script>
+  <script src="js/cartoes.js"></script>
+  <script src="js/dividas.js"></script>
+  <script src="js/orcamento.js"></script>
+  <script src="js/previsao.js"></script>
+  <script src="js/calendario.js"></script>
+  <script src="js/metas.js"></script>
+  <script src="js/alertas.js"></script>
+  <script src="js/insights.js"></script>
+  <script src="js/relatorios.js"></script>
+  <script src="js/configuracoes.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/simulador.js"></script>
+  <script src="js/onboarding.js"></script>
+
+  <!-- Registro do Service Worker (PWA Offline) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js')
+          .catch((err) => console.log('Service Worker não registrado:', err));
+      });
+    }
+  </script>
+</body>
+</html>

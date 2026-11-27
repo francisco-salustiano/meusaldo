@@ -1,0 +1,18 @@
+{
+  "name": "MeuSaldo — Finanças Pessoais",
+  "short_name": "MeuSaldo",
+  "description": "Organize hoje. Antecipe amanhã. Controle financeiro pessoal 100% offline.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060913",
+  "theme_color": "#060913",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

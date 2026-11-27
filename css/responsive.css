@@ -1,0 +1,234 @@
+/* ==========================================================================
+   MEUSALDO 2.0 - RESPONSIVIDADE E ADAPTAÇÃO MOBILE
+   ========================================================================== */
+
+/* Botão Mobile Hambúrguer (Oculto em Desktop) */
+.mobile-toggle {
+  display: none;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Tablet e Telas Médias (<= 1024px) */
+@media (max-width: 1024px) {
+  :root {
+    --sidebar-width: 220px;
+  }
+
+  .content-area {
+    padding: 1.5rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Telas Pequenas e Celulares (<= 768px) */
+@media (max-width: 768px) {
+  .mobile-toggle {
+    display: flex;
+  }
+
+  .sidebar {
+    transform: translateX(-100%);
+    box-shadow: none;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 30px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Overlay para fechar o menu ao clicar fora */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    z-index: 45;
+  }
+
+  .sidebar-backdrop.active {
+    display: block;
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+  }
+
+  .topbar {
+    padding: 0 1rem;
+  }
+
+  .date-badge {
+    display: none; /* Simplifica o topo no mobile */
+  }
+
+  .content-area {
+    padding: 1rem;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .stat-card-value {
+    font-size: 1.4rem;
+  }
+}
+
+/* Garante que a Topbar nunca corte botões em notebooks ou monitores com zoom */
+@media (max-width: 1500px) and (min-width: 769px) {
+  .topbar {
+    height: auto;
+    min-height: 72px;
+    padding: 0.65rem 1.25rem;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .topbar-left,
+  .topbar-right {
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .page-title {
+    font-size: 1.1rem;
+  }
+
+  #btn-simulador-compra,
+  #btn-quick-transaction {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+}
+
+/* ==========================================================================
+   AJUSTES DE ENQUADRAMENTO MOBILE (PWA)
+   ========================================================================== */
+@media (max-width: 768px) {
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .app-container {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .main-wrapper {
+    margin-left: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .content-area {
+    padding: 1rem;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Topbar organizada em linhas limpas no celular */
+  .topbar {
+    height: auto;
+    padding: 0.75rem 1rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .topbar-left {
+    width: 100%;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .page-title {
+    font-size: 1.05rem;
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Seletor de mês ocupa a largura inteira sem cortar */
+  .month-picker {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .month-dropdown {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(280px, calc(100vw - 2rem));
+  }
+
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  #btn-quick-transaction {
+    flex: 1;
+    justify-content: center;
+  }
+
+  /* Evita que cards e grids ultrapassem a largura da tela */
+  .metrics-grid,
+  .page-section > div[style*="grid-template-columns"],
+  #cards-cartoes-grid,
+  #grid-categorias-orcamento,
+  #grid-metas {
+    grid-template-columns: 1fr !important;
+  }
+
+  .panel {
+    padding: 1rem;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  #input-busca-movimentacoes {
+    width: 100% !important;
+  }
+
+  /* Tabelas rolam suavemente só por dentro do card */
+  .table-container {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
